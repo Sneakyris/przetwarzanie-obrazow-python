@@ -1,4 +1,4 @@
-"""Proste przetwarzanie obrazu: pobranie, skala szaro�ci, zmiana rozmiaru i obr�t."""
+"""Proste przetwarzanie obrazu: pobranie, skala szarości, zmiana rozmiaru i obrót."""
 
 from urllib.request import Request, urlopen
 
@@ -21,24 +21,24 @@ def download_image(url: str) -> np.ndarray:
 
     image = cv2.imdecode(np.frombuffer(image_bytes, dtype=np.uint8), cv2.IMREAD_COLOR)
     if image is None:
-        raise ValueError("Nie uda�o si� odczyta� pobranego obrazu.")
+        raise ValueError("Nie udało się odczytać pobranego obrazu.")
     return image
 
 
 def main() -> None:
-    # 1. Pobranie zdalnego obrazu; OpenCV wczytuje kolory w kolejno�ci BGR.
+    # 1. Pobranie zdalnego obrazu; OpenCV wczytuje kolory w kolejności BGR.
     original_bgr = download_image(IMAGE_URL)
     original_height, original_width = original_bgr.shape[:2]
     print(f"Oryginalny rozmiar: {original_width} x {original_height} px")
 
-    # 2. Wy�wietlenie obrazu wej�ciowego.
+    # 2. Wyświetlenie obrazu wejściowego.
     original_rgb = cv2.cvtColor(original_bgr, cv2.COLOR_BGR2RGB)
     plt.figure("Obraz oryginalny")
     plt.imshow(original_rgb)
-    plt.title("Obraz oryginalny - Wikimedia Commons")
+    plt.title("Obraz oryginalny – Wikimedia Commons")
     plt.axis("off")
 
-    # 3. Skala szaro�ci i zmniejszenie ka�dego wymiaru o 50%.
+    # 3. Skala szarości i zmniejszenie każdego wymiaru o 50%.
     grayscale = cv2.cvtColor(original_bgr, cv2.COLOR_BGR2GRAY)
     smaller = cv2.resize(
         grayscale,
@@ -48,23 +48,22 @@ def main() -> None:
         interpolation=cv2.INTER_AREA,
     )
 
-    # 4. Obr�t o 90 stopni zgodnie z ruchem wskaz�wek zegara.
+    # 4. Obrót o 90 stopni zgodnie z ruchem wskazówek zegara.
     result = cv2.rotate(smaller, cv2.ROTATE_90_CLOCKWISE)
 
-    # 5. Wy�wietlenie obrazu wynikowego.
+    # 5. Wyświetlenie obrazu wynikowego.
     plt.figure("Obraz wynikowy")
     plt.imshow(result, cmap="gray", vmin=0, vmax=255)
-    plt.title("Wynik: skala szaro�ci, 50% rozmiaru, obr�t 90�")
+    plt.title("Wynik: skala szarości, 50% rozmiaru, obrót 90°")
     plt.axis("off")
     plt.show()
 
-    # 6. Wypisanie macierzy jasno�ci pikseli (warto�ci od 0 do 255).
+    # 6. Wypisanie macierzy jasności pikseli (wartości od 0 do 255).
     print(f"Rozmiar macierzy wynikowej: {result.shape[0]} x {result.shape[1]} px")
-    print("Macierz obrazu wynikowego (0 = czarny, 255 = bia�y):")
+    print("Macierz obrazu wynikowego (0 = czarny, 255 = biały):")
     np.set_printoptions(threshold=np.inf, linewidth=140)
     print(result)
 
 
 if __name__ == "__main__":
     main()
-
